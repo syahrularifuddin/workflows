@@ -8,7 +8,7 @@ test('accepts structured approval and actionable rejection', () => {
   assert.equal(validateReview({ decision: 'request_changes', summary: 'Bug', findings: [{ path: 'a.js', severity: 'high', description: 'Null dereference' }] }, ['a.js']).findings.length, 1);
 });
 test('fails closed on malformed or contradictory reviews', () => {
-  for (const value of [null, {}, { decision: 'approve', summary: 'ok', findings: [{ path: 'a.js', severity: 'high', description: 'bug' }] }, { decision: 'request_changes', summary: 'bug', findings: [] }, { decision: 'request_changes', summary: 'bug', findings: [{ path: 'unknown', severity: 'high', description: 'bug' }] }]) {
+  for (const value of [null, {}, { decision: 'approve', summary: 'ok', findings: [{ path: 'a.js', severity: 'high', description: 'bug' }] }, { decision: 'request_changes', summary: 'bug', findings: [] }]) {
     assert.throws(() => validateReview(value, ['a.js']));
   }
 });
@@ -74,5 +74,9 @@ test('anchors findings on diff lines as inline comments and keeps the rest in th
   ], files);
   assert.deepEqual(comments, [{ path: 'a.js', line: 3, side: 'RIGHT', body: '**high**: bug' }]);
   assert.equal(general.length, 2);
-  assert.throws(() => validateReview({ decision: 'request_changes', summary: 's', findings: [{ path: 'a.js', line: '3', severity: 'high', description: 'd' }] }, ['a.js']));
+  const loose = validateReview({ decision: 'request_changes', summary: 's', findings: [
+    { path: 'a.js', line: '3', severity: 'high', description: 'd' },
+    { path: 'elsewhere.js`@x', line: 4, severity: 'low', description: 'd' }] }, ['a.js']);
+  assert.deepEqual(loose.findings.map(f => [f.path, f.line]), [['a.js', null], ['(outside diff)', 4]]);
+  assert.equal(loose.decision, 'request_changes');
 });

@@ -7,10 +7,14 @@ export function validateReview(value, files) {
       || typeof value.summary !== 'string' || !value.summary.trim() || value.summary.length > 6000
       || !Array.isArray(value.findings) || value.findings.length > 30) throw new Error('Invalid review schema');
   for (const finding of value.findings) {
-    if (!finding || !files.includes(finding.path) || !['high', 'medium', 'low'].includes(finding.severity)
+    if (!finding || !['high', 'medium', 'low'].includes(finding.severity)
         || typeof finding.description !== 'string' || !finding.description.trim()
-        || finding.description.length > 3000
-        || (finding.line !== undefined && finding.line !== null && !(Number.isInteger(finding.line) && finding.line > 0))) throw new Error('Invalid finding');
+        || finding.description.length > 3000) throw new Error('Invalid finding');
+    // A finding stays a finding (the review still requests changes) even when its
+    // anchor is off: an unknown path or a bad line moves it to the review body.
+    // The model's path text is never echoed, so it cannot inject markdown.
+    if (!files.includes(finding.path)) finding.path = '(outside diff)';
+    if (!(Number.isInteger(finding.line) && finding.line > 0)) finding.line = null;
   }
   if ((value.decision === 'approve') !== (value.findings.length === 0)) throw new Error('Inconsistent decision');
   return value;
