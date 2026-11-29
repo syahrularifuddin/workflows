@@ -1,0 +1,75 @@
+# Reusable AI PR review. Callers keep their own workflow_run / workflow_dispatch
+# triggers (those must live in the calling repo) and call this with
+# `secrets: inherit`. The review script is always taken from this repo's main
+# branch, never from the PR under review.
+#
+# Caller secrets: REVIEW_APP_ID, REVIEW_APP_PRIVATE_KEY, LLM_API_KEY
+# Optional caller variables: LLM_BASE_URL, LLM_MODEL, LLM_MAX_TOKENS, LLM_TEMPERATURE
+name: AI PR Review
+
+on:
+  workflow_call:
+    inputs:
+      ci_workflow:
+        description: File name of the caller's CI workflow (for example ci.yml)
+        type: string
+        default: ci.yml
+      ci_summary:
+        description: What the caller's CI checks, told to the model and shown in the review
+        type: string
+        default: install and lint only, not tests/build
+      pr_number:
+        description: PR number, for manual dispatch only
+        type: string
+        default: ''
+      head_sha:
+        description: Full 40-character PR head SHA, for manual dispatch only
+        type: string
+        default: ''
+    secrets:
+      REVIEW_APP_ID:
+        required: true
+      REVIEW_APP_PRIVATE_KEY:
+        required: true
+      LLM_API_KEY:
+        required: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: syahrularifuddin/workflows
+          ref: main
+          persist-credentials: false
+      - name: Create scoped GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.REVIEW_APP_ID }}
+          private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+          permission-actions: read
+      - name: Review PR
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STATUS_TOKEN: ${{ github.token }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://midas-stage.telkomdigital.id/karpathy' }}
+          LLM_MODEL: ${{ vars.LLM_MODEL || 'dpe/alias/deepseek-flash' }}
+          LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
+          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          CI_WORKFLOW: ${{ inputs.ci_workflow }}
+          CI_SUMMARY: ${{ inputs.ci_summary }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_SHA: ${{ inputs.head_sha }}
+        run: node scripts/llm-review.mjs

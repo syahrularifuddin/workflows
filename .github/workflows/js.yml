@@ -1,0 +1,59 @@
+# Reusable JavaScript/TypeScript check with npm or Bun: install, then run the
+# caller's commands.
+name: JavaScript
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: .
+      package_manager:
+        description: npm or bun
+        type: string
+        default: npm
+      node_version:
+        type: string
+        default: 22.x
+      run:
+        description: Shell commands to run after install, one per line
+        type: string
+        required: true
+    secrets:
+      PACKAGE_TOKEN:
+        description: Optional token exposed as GITHUB_PACKAGE_TOKEN during install
+        required: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.package_manager == 'npm'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working_directory }}/package-lock.json
+      - if: inputs.package_manager == 'npm'
+        run: npm ci
+        env:
+          GITHUB_PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+      - if: inputs.package_manager == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - if: inputs.package_manager == 'bun'
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles(format('{0}/bun.lock', inputs.working_directory)) }}
+          restore-keys: ${{ runner.os }}-bun-
+      - if: inputs.package_manager == 'bun'
+        run: bun install --frozen-lockfile
+        env:
+          GITHUB_PACKAGE_TOKEN: ${{ secrets.PACKAGE_TOKEN }}
+      - run: ${{ inputs.run }}

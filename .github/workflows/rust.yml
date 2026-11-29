@@ -1,0 +1,55 @@
+# Reusable Rust check: optional rustfmt and clippy, then cargo test.
+name: Rust
+
+on:
+  workflow_call:
+    inputs:
+      working_directory:
+        type: string
+        default: .
+      fmt:
+        description: Run `cargo fmt --check`
+        type: boolean
+        default: true
+      clippy:
+        description: Run `cargo clippy --all-targets -- -D warnings`
+        type: boolean
+        default: true
+      test_args:
+        description: Extra arguments for `cargo test` (for example --locked)
+        type: string
+        default: ''
+      apt_packages:
+        description: Space-separated apt packages to install and cache (for example "cmake libclang-dev")
+        type: string
+        default: ''
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working_directory }}
+    steps:
+      - uses: actions/checkout@v4
+      # GitHub's default apt CDN throttles badly; use a fast mirror and cache packages.
+      - name: Swap in a fast apt mirror
+        if: inputs.apt_packages != ''
+        run: sudo sed -i 's|azure\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources || true
+      - if: inputs.apt_packages != ''
+        uses: awalsh128/cache-apt-pkgs-action@v1.6.3
+        with:
+          packages: ${{ inputs.apt_packages }}
+          version: ubuntu-24.04-v1
+          empty_packages_behavior: error
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ inputs.working_directory }}
+      - if: inputs.fmt
+        run: cargo fmt --all --check
+      - if: inputs.clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test ${{ inputs.test_args }}
