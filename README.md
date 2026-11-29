@@ -37,7 +37,10 @@ jobs:
       ci_summary: lint, tests and build
       pr_number: ${{ inputs.pr_number }}
       head_sha: ${{ inputs.head_sha }}
-    secrets: inherit
+    secrets:
+      REVIEW_APP_ID: ${{ secrets.REVIEW_APP_ID }}
+      REVIEW_APP_PRIVATE_KEY: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
 ```
 
 VPS deploy:
@@ -50,7 +53,12 @@ jobs:
     with:
       deploy_dir: /opt/app
       images: '[{"name":"api","context":"backend"},{"name":"web","context":"frontend"}]'
-    secrets: inherit
+    secrets:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+      VPS_PORT: ${{ secrets.VPS_PORT }}
+      VPS_TARGET_PATH: ${{ secrets.VPS_TARGET_PATH }}
 ```
 
 Check names in branch protection become `<caller job> / check`, for example `backend / check`.

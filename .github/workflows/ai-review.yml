@@ -1,6 +1,6 @@
 # Reusable AI PR review. Callers keep their own workflow_run / workflow_dispatch
-# triggers (those must live in the calling repo) and call this with
-# `secrets: inherit`. The review script is always taken from this repo's main
+# triggers (those must live in the calling repo) and pass only the
+# three secrets below. The review script is always taken from this repo's main
 # branch, never from the PR under review.
 #
 # Caller secrets: REVIEW_APP_ID, REVIEW_APP_PRIVATE_KEY, LLM_API_KEY

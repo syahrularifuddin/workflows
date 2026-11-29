@@ -2,8 +2,8 @@
 # VPS over SSH, then `docker compose pull && up -d`. Every app joins the shared
 # `edge` Docker network that halosyahrul.com's Caddy routes through.
 #
-# Call with `secrets: inherit`. Caller secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY.
-# Optional: VPS_PORT (default 22), VPS_TARGET_PATH (overrides deploy_dir).
+# Pass only these secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, and optionally
+# VPS_PORT (default 22) and VPS_TARGET_PATH (overrides deploy_dir).
 # Optional caller variable: RUNNER (default ubuntu-latest).
 # The calling job needs `permissions: { contents: read, packages: write }`.
 name: Deploy to VPS
@@ -34,6 +34,17 @@ on:
         description: Shell run in deploy_dir after `docker compose up`
         type: string
         default: ''
+    secrets:
+      VPS_HOST:
+        required: true
+      VPS_USER:
+        required: true
+      VPS_SSH_KEY:
+        required: true
+      VPS_PORT:
+        required: false
+      VPS_TARGET_PATH:
+        required: false
 
 jobs:
   image:
