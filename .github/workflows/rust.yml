@@ -4,6 +4,12 @@ name: Rust
 on:
   workflow_call:
     inputs:
+      enabled:
+        description: >-
+          Set false to skip. Skipping here (not with `if:` on the calling job)
+          keeps the required check name `<job> / check` reported as skipped.
+        type: boolean
+        default: true
       working_directory:
         type: string
         default: .
@@ -26,6 +32,7 @@ on:
 
 jobs:
   check:
+    if: inputs.enabled
     runs-on: ubuntu-latest
     defaults:
       run:
