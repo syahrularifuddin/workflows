@@ -66,3 +66,7 @@ Check names in branch protection become `<caller job> / check`, for example `bac
 ## Tests
 
 `node --test scripts/`
+
+## License
+
+MIT. See [LICENSE](LICENSE).
