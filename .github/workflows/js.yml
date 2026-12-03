@@ -38,9 +38,9 @@ jobs:
       run:
         working-directory: ${{ inputs.working_directory }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: inputs.package_manager == 'npm'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ inputs.node_version }}
           cache: npm
@@ -54,7 +54,7 @@ jobs:
         with:
           bun-version: latest
       - if: inputs.package_manager == 'bun'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ hashFiles(format('{0}/bun.lock', inputs.working_directory)) }}

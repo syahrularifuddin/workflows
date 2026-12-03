@@ -38,13 +38,13 @@ jobs:
       run:
         working-directory: ${{ inputs.working_directory }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # GitHub's default apt CDN throttles badly; use a fast mirror and cache packages.
       - name: Swap in a fast apt mirror
         if: inputs.apt_packages != ''
         run: sudo sed -i 's|azure\.archive\.ubuntu\.com|mirrors.edge.kernel.org|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources || true
       - if: inputs.apt_packages != ''
-        uses: awalsh128/cache-apt-pkgs-action@v1.6.3
+        uses: awalsh128/cache-apt-pkgs-action@v2.0.0
         with:
           packages: ${{ inputs.apt_packages }}
           version: ubuntu-24.04-v1
