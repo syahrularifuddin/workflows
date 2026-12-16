@@ -157,7 +157,7 @@ export async function main() {
       }
       if (JSON.stringify(contexts).length > 60_000) { contexts.pop(); break; }
     }
-    const base = process.env.LLM_BASE_URL || 'https://midas-stage.telkomdigital.id/karpathy';
+    const base = process.env.LLM_BASE_URL || 'https://midas.telkomdigital.id/karpathy';
     const url = new URL(`${base.replace(/\/$/, '')}/chat/completions`);
     if (url.protocol !== 'https:' || url.username || url.password) throw new Error('LLM endpoint must be HTTPS');
     // Reasoning models can spend >16k tokens thinking before answering; the

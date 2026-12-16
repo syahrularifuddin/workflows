@@ -62,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           STATUS_TOKEN: ${{ github.token }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://midas-stage.telkomdigital.id/karpathy' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://midas.telkomdigital.id/karpathy' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || 'dpe/alias/deepseek-flash' }}
           LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
           LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
