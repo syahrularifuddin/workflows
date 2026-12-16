@@ -4,7 +4,8 @@
 # branch, never from the PR under review.
 #
 # Caller secrets: REVIEW_APP_ID, REVIEW_APP_PRIVATE_KEY, LLM_API_KEY
-# Optional caller variables: LLM_BASE_URL, LLM_MODEL, LLM_MAX_TOKENS, LLM_TEMPERATURE
+# The LLM defaults live here, in the Review PR step. The caller repo variables
+# LLM_BASE_URL, LLM_MODEL, LLM_MAX_TOKENS and LLM_TEMPERATURE only override them.
 name: AI PR Review
 
 on:
@@ -64,8 +65,9 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://midas.telkomdigital.id/karpathy' }}
           LLM_MODEL: ${{ vars.LLM_MODEL || 'dpe/alias/deepseek-flash' }}
-          LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS }}
-          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE }}
+          # DeepSeek reasoning models need room to think and loop at temperature 0.
+          LLM_MAX_TOKENS: ${{ vars.LLM_MAX_TOKENS || '32000' }}
+          LLM_TEMPERATURE: ${{ vars.LLM_TEMPERATURE || '0.6' }}
           WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
           CI_WORKFLOW: ${{ inputs.ci_workflow }}
           CI_SUMMARY: ${{ inputs.ci_summary }}
