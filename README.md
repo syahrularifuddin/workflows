@@ -43,6 +43,21 @@ jobs:
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
 ```
 
+A calling repository needs only that workflow and three secrets. Everything else lives here.
+
+- Trigger: the caller's CI workflow completing on a PR, or a manual run of **AI PR Review** with the PR number and the full 40-character head SHA.
+- Secrets: `REVIEW_APP_ID`, `REVIEW_APP_PRIVATE_KEY`, `LLM_API_KEY`.
+- Optional repository variables, which override the defaults set in `ai-review.yml`:
+
+  | Variable | Default |
+  | --- | --- |
+  | `LLM_BASE_URL` | `https://midas.telkomdigital.id/karpathy` |
+  | `LLM_MODEL` | `dpe/alias/deepseek-flash` |
+  | `LLM_MAX_TOKENS` | `32000` |
+  | `LLM_TEMPERATURE` | `0.6` |
+
+- Branch protection: require the `AI Review` commit status and the CI checks separately.
+
 VPS deploy:
 
 ```yaml
