@@ -60,7 +60,15 @@ jobs:
         run: |
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "base=${repo}${NAME:+/$NAME}" >> "$GITHUB_OUTPUT"
+      # Pull from Google's Docker Hub mirror: anonymous Docker Hub pulls on
+      # hosted runners hit 429 and auth errors. Covers the buildkit image and
+      # every docker.io FROM image.
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
